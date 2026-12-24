@@ -1,7 +1,7 @@
 # Sietch: A Privacy-First Payment Network
 
-> **Version:** 0.5.2
-> **Date:** June 2026
+> **Version:** 0.5.3
+> **Date:** December 2026
 > **Status:** Devnet operational; Testnet in active development
 
 ## Table of Contents
@@ -423,7 +423,7 @@ Users interact with shielded assets (pETH, pBTC, etc.) for payments. They do not
 | Team and Advisors | 25.00% | 142,500,000 | 0% at TGE; founders and employees 12-month cliff then 36-month linear; advisors 6-month cliff then 18-month linear |
 | Strategic Backer Pool | 19.00% | 108,300,000 | 0% at TGE; 12-month cliff then 24-month linear. No public token sale. |
 | Treasury / DAO | 21.00% | 119,700,000 | Linear from TGE over 60 months; held behind a Foundation timelock |
-| Community / Ecosystem / Airdrops | 30.00% | 171,000,000 | Per-program schedules (genesis airdrop, validator delegation, ecosystem grants, liquidity bootstrapping, retroactive seasons) |
+| Community / Ecosystem | 30.00% | 171,000,000 | Per-program schedules (validator delegation, ecosystem grants, liquidity bootstrapping) and a community reserve with no release schedule |
 | Public Liquidity / Launch | 5.00% | 28,500,000 | Deployed at TGE for exchange listings and on-chain liquidity |
 | **Total** | **100.00%** | **570,000,000** | |
 

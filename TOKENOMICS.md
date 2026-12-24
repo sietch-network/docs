@@ -1,7 +1,7 @@
 # SIETCH Tokenomics
 
-> **Version:** 1.4.0
-> **Date:** June 2026
+> **Version:** 1.5.0
+> **Date:** December 2026
 > **Status:** Public summary. Subject to refinement before mainnet TGE.
 
 > SIETCH is a functional protocol component used for validator staking, governance voting, and validator compensation for computational work. Nothing in this document is a promise of financial return, price projection, or revenue forecast. Users of the Sietch network do not need to acquire or hold SIETCH to deposit, transfer, or withdraw shielded assets.
@@ -20,6 +20,7 @@
 - [10. TGE Circulating Supply](#10-tge-circulating-supply)
 - [11. Public Disclosure](#11-public-disclosure)
 - [Disclaimer](#disclaimer)
+- [Changes](#changes)
 
 ---
 
@@ -45,7 +46,7 @@ The full 570,000,000 SIETCH is created at the Network Launch Date (TGE). No mech
 | Team and Advisors | 25.00% | 142,500,000 |
 | Strategic Backer Pool | 19.00% | 108,300,000 |
 | Treasury / DAO | 21.00% | 119,700,000 |
-| Community / Ecosystem / Airdrops | 30.00% | 171,000,000 |
+| Community / Ecosystem | 30.00% | 171,000,000 |
 | Public Liquidity / Launch | 5.00% | 28,500,000 |
 | **Total** | **100.00%** | **570,000,000** |
 
@@ -90,27 +91,18 @@ The founders are subject to a contractual no-sell on **all founders' tokens** (v
 
 ## 5. Community and Ecosystem Programs
 
-The 30% Community / Ecosystem / Airdrops bucket (171,000,000 SIETCH) is split across five programs.
+The 30% Community / Ecosystem bucket (171,000,000 SIETCH) is split across three programs and a reserve.
 
 | Program | % of supply | SIETCH | Schedule |
 |:---|---:|---:|:---|
-| Genesis airdrop | 5.00% | 28,500,000 | 25% at TGE; 75% linear over 12 months |
 | Validator Delegation Program | 6.00% | 34,200,000 | 5% at TGE; 95% linear over 36 months |
 | Ecosystem Grants | 9.00% | 51,300,000 | DAO-administered; quarterly tranches over 60 months; 0% at TGE |
 | Liquidity Bootstrapping | 3.25% | 18,525,000 | 50% at TGE; 50% linear over 18 months, then sunsets |
-| Retroactive distribution seasons | 6.75% | 38,475,000 | Three seasons at months 12, 24, 36 (12,825,000 each) |
-
-**Genesis airdrop sybil rules:**
-
-- Per-wallet hard cap: 0.05% of supply (285,000 SIETCH).
-- Eligibility: at least 30 days of testnet activity AND at least 5 distinct testnet transactions, OR at least 1 contribution merged into the public repository.
-- Quadratic scaling above the eligibility floor (claim proportional to the square root of testnet usage).
-- Deposit address must have at least 90 days of mainnet Ethereum activity at snapshot time.
-- Snapshot taken 30 days before TGE; ratios published only at TGE.
+| Community reserve | 11.75% | 66,975,000 | No release schedule; 0% at TGE |
 
 **Validator Delegation Program.** The Foundation (later DAO) delegates SIETCH stake to validators meeting published technical and uptime thresholds. Validators do **not** receive the delegated principal; they receive validator compensation in SIETCH for computational work per section 9. Delegated principal is recalled to the Foundation/DAO when a validator exits. This is operational stake, not gifted supply.
 
-**Retroactive seasons.** Each season opens nominations to all addresses meeting an on-chain interaction threshold during the season window. Audited contributors and prior-season recipients vote on impact, weighted quadratically. A public retrospective is published within 90 days of each season close.
+**Community reserve.** These tokens are not assigned to any program and have no release schedule. Any use needs a public decision, with the reason published.
 
 ---
 
@@ -133,7 +125,7 @@ The 5% Public Liquidity bucket (28,500,000 SIETCH) funds the operational infrast
 | Component | Detail |
 |:---|:---|
 | Genesis mint | The full 570,000,000 SIETCH is created at TGE and mint authority is renounced in the same operation. No further supply can be issued. |
-| Reserve wallets | One reserve per allocation bucket: Team, Advisor, Strategic Backer, Treasury, Public Liquidity, plus a separate reserve for each of the five Community programs (ten reserves total). All reserves are multisig-controlled (4-of-7 or 3-of-5) with disjoint signer sets; **no two reserves share more than 1 signer**. Treasury sits behind a governance timelock rather than a bare multisig. |
+| Reserve wallets | One reserve per allocation bucket: Team, Advisor, Strategic Backer, Treasury, Public Liquidity, plus a separate reserve for each of the three Community programs and the Community reserve (nine reserves total). All reserves are multisig-controlled (4-of-7 or 3-of-5) with disjoint signer sets; **no two reserves share more than 1 signer**. Treasury sits behind a governance timelock rather than a bare multisig. |
 | Vesting | Continuous per-second accrual, implemented with audited, widely deployed vesting tooling. Streams are revocable by the funding reserve under the bounded clawback rules below. |
 | Founders lockup | Withdrawals from founder vesting are blocked until the release timestamp by a single-purpose lockup mechanism that supports only a one-way extension. It has no pause, migrate, or upgrade path and cannot be used to shorten the lockup. |
 | Public registry | An on-chain registry publishes every grant: beneficiary, cohort, reserve source, amount, cliff, total duration, release timestamp, and revocation status. Indexed by token-unlock dashboards from TGE - 30 days. |
@@ -143,7 +135,7 @@ The 5% Public Liquidity bucket (28,500,000 SIETCH) funds the operational infrast
 - **Founders:** no at-will clawback. Only on court order or public governance vote ratifying material breach.
 - **Strategic Backers:** restricted. Only on loss of eligibility (sanctions or post-grant KYC failure) or demonstrated breach of the governing agreement.
 - **Employee and Advisors:** clawback on documented material breach, voluntary departure with cause-equivalent terms, or loss of eligibility (sanctions or post-grant KYC failure).
-- **Community programs:** per program (e.g., airdrop streams clawed back only on sanctions/KYC trigger; grant streams on milestone failure per the grant agreement).
+- **Community programs:** per program (e.g., grant streams on milestone failure per the grant agreement).
 
 All clawbacks are public events emitted on-chain, mirrored on the vesting registry within 24 hours, with a written justification posted on the DAO forum.
 
@@ -194,17 +186,16 @@ Fee parameters (the 15 bps rate, the validator share, and the destinations of th
 | Quantity | Value |
 |:---|---:|
 | Total supply | 570,000,000 SIETCH |
-| Circulating at TGE | 46,597,500 SIETCH (8.175%) |
+| Circulating at TGE | 39,472,500 SIETCH (6.925%) |
 | Insider portion at TGE | 0% (Team, Founders, Advisors, Strategic Backers, Treasury all have 0% TGE unlock) |
 
 | Source | SIETCH at TGE | % of total |
 |:---|---:|---:|
 | Public Liquidity (CEX MM loans, DEX seed, Foundation operational reserve) | 28,500,000 | 5.000% |
-| Genesis airdrop TGE portion (25% of bucket) | 7,125,000 | 1.250% |
 | Validator Delegation Program TGE portion (5% of bucket) | 1,710,000 | 0.300% |
 | Liquidity Bootstrapping TGE portion (50% of bucket) | 9,262,500 | 1.625% |
 | Insider buckets (Team / Strategic Backers / Advisor / Treasury) | 0 | 0.000% |
-| **Total TGE circulating** | **46,597,500** | **8.175%** |
+| **Total TGE circulating** | **39,472,500** | **6.925%** |
 
 The full month-by-month unlock waterfall (first 24 months and beyond) is published on the public unlock dashboard at TGE - 30 days and indexed by `token.unlocks.app`-equivalent services. Months in which the unlock event represents a larger share of then-circulating supply are flagged in advance, and structured updates are posted at months 9, 12, 18, 21, 23, and 24.
 
@@ -237,8 +228,14 @@ The full month-by-month unlock waterfall (first 24 months and beyond) is publish
 
 This document is a public summary of the SIETCH token's operational role and distribution structure. It is not an offer to sell or a solicitation to buy any security, token, or financial instrument. SIETCH is a functional protocol component required for validator participation in network consensus, on-chain governance voting, and the receipt of validator compensation for computational work performed.
 
-Acquisition and use of SIETCH is restricted in certain jurisdictions and may be limited to specific categories of participants under applicable law. Distribution programs described here, including the genesis airdrop, may exclude participants in restricted or sanctioned jurisdictions. Nothing in this document should be read as a forecast of token price, protocol fee volume, network adoption, or any financial outcome. The Sietch network is open-source software; participation is voluntary, non-custodial, and subject to the operational risks documented in the project whitepaper.
+Acquisition and use of SIETCH is restricted in certain jurisdictions and may be limited to specific categories of participants under applicable law. Distribution programs described here may exclude participants in restricted or sanctioned jurisdictions. Nothing in this document should be read as a forecast of token price, protocol fee volume, network adoption, or any financial outcome. The Sietch network is open-source software; participation is voluntary, non-custodial, and subject to the operational risks documented in the project whitepaper.
 
 Nothing in this document is financial, legal, investment, or tax advice. Consult your own advisors before participating in any network activity.
 
 **Forward-looking statements.** Allocation buckets, vesting schedules, governance timelines, liquidity targets, and other future-dated items describe current intent only. They are not commitments and may change as the protocol matures. Dates and parameters stated here may differ from what is ultimately implemented.
+
+---
+
+## Changes
+
+- **1.5.0 (December 2026):** Removed the genesis airdrop and the retroactive distribution seasons. Their 66,975,000 SIETCH are now a community reserve with no release schedule. Circulating supply at TGE falls from 46,597,500 to 39,472,500 SIETCH.
