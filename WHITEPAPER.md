@@ -1,6 +1,6 @@
 # Sietch: A Privacy-First Payment Network
 
-> **Version:** 0.6.1
+> **Version:** 0.6.2
 > **Date:** December 2026
 > **Status:** Devnet operational; Testnet in active development
 
@@ -204,7 +204,7 @@ The bridge contract uses the UUPS (Universal Upgradeable Proxy Standard) proxy p
 - The implementation contract is upgradeable via the contract owner
 - Today one owner key can upgrade the contract at once, without a delay. Planned, not built yet: contracts that nobody can upgrade.
 
-If no withdrawal with a new root has succeeded for 7 days, the original depositor can take back an ETH deposit. This works only after at least one withdrawal has succeeded, and it doesn't cover tokens or money received from others. Planned, not built yet: an exit for whoever owns the money.
+If no withdrawal with a new root has succeeded for 7 days, the original depositor can take back an ETH deposit. It doesn't cover tokens or money received from others. Planned, not built yet: an exit for whoever owns the money.
 
 ### External integrations
 
@@ -483,9 +483,9 @@ Specific thresholds (quorum, supermajority requirements, proposal lifecycle, vet
 | --- | --- | --- | --- |
 | Pause | Critical bug discovered | Bridge pauses withdrawals; deposits remain open | Contract owner today. Planned: DAO multisig (3-of-5) |
 | Upgrade | Bug fix ready | Planned: no upgrades | Planned: no upgrades |
-| Escape hatch | No withdrawal with a new root has succeeded for 7 days | The original depositor can take back an ETH deposit. This works only after at least one withdrawal has succeeded, and it doesn't cover tokens or money received from others. | The contract's code, which one owner key can upgrade today |
+| Escape hatch | No withdrawal with a new root has succeeded for 7 days | The original depositor can take back an ETH deposit. It doesn't cover tokens or money received from others. | The contract's code, which one owner key can upgrade today |
 
-If no withdrawal with a new root has succeeded for 7 days, the original depositor can take back an ETH deposit. This works only after at least one withdrawal has succeeded, and it doesn't cover tokens or money received from others. Planned, not built yet: an exit for whoever owns the money.
+If no withdrawal with a new root has succeeded for 7 days, the original depositor can take back an ETH deposit. It doesn't cover tokens or money received from others. Planned, not built yet: an exit for whoever owns the money.
 
 ---
 
@@ -696,5 +696,6 @@ This document describes the design, architecture, and intended operation of the 
 
 ## Changes
 
+- **0.6.2 (December 2026):** Removed a wrong condition in three places: the emergency exit doesn't need an earlier withdrawal to have succeeded.
 - **0.6.1 (December 2026):** Corrected seven lines about today's bridge: who can take or release funds, how a withdrawal is checked, who can pause the bridge, and when a depositor can take back ETH.
 - **0.6.0 (December 2026):** Corrected what this document says about today's devnet: privacy, what the bridge trusts, wallet storage, upgrades, tests, audits and supported assets. Removed features that don't exist. What is planned is now marked as planned.
