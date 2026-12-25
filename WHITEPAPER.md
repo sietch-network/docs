@@ -1,6 +1,6 @@
 # Sietch: A Privacy-First Payment Network
 
-> **Version:** 0.5.3
+> **Version:** 0.6.0
 > **Date:** December 2026
 > **Status:** Devnet operational; Testnet in active development
 
@@ -19,6 +19,7 @@
 - [10. References, Audits, and Reproducibility](#10-references-audits-and-reproducibility)
 - [Glossary](#glossary)
 - [Disclaimer](#disclaimer)
+- [Changes](#changes)
 
 ---
 
@@ -26,22 +27,24 @@
 
 Sietch is a privacy-preserving payment network designed to shield transactions across multiple public blockchains. A typical use case for users:
 
-1. Deposit assets into a non-custodial bridge contract on a supported source chain.
+1. Deposit an asset into the bridge contract on Ethereum.
 2. Receive a shielded representation of that asset inside the Sietch network (e.g., `pETH`).
 3. Transfer privately.
 4. Withdraw to any address on the source chain.
 
-Sender identity, receiver identity, and transaction amounts are hidden by zero-knowledge proofs throughout the entire lifecycle.
+Inside Sietch, zero-knowledge proofs hide the sender, the receiver and the amount of a payment. Deposits and withdrawals are public on Ethereum. Today the asset of each payment is public too. Similar amounts and times can link a deposit to a withdrawal.
 
-The network operates as an independent Layer 1 with its own BFT consensus, providing sub-second finality for shielded transfers without source-chain gas costs. On-chain ZK verification on the source chain secures all withdrawals: the bridge contract releases funds only upon verification of a valid cryptographic proof. The ZK circuits use the Hermez Perpetual Powers of Tau structured reference string -- a widely audited multi-party computation ceremony where soundness holds if at least one of the hundreds of independent contributors was honest.
+The network operates as an independent Layer 1 with its own BFT consensus, providing sub-second finality for shielded transfers without source-chain gas costs. The bridge pays only if it gets a valid proof **and** the validators' signature on the state root. A dishonest supermajority of validators could sign a false root and take funds. The current devnet must not be used for real money. The ZK circuits use the Hermez Perpetual Powers of Tau structured reference string -- a widely audited multi-party computation ceremony where soundness holds if at least one of the hundreds of independent contributors was honest.
 
-The protocol is designed to support multiple assets across multiple chains. Each supported asset is paired with a dedicated bridge contract on its source chain. The note structure includes an `asset_id` field from inception, enabling the same ZK circuits, shielded pool, and wallet infrastructure to handle additional assets without circuit redesign. The initial implementation targets **Ethereum, with ETH as the first supported asset** (shielded as `pETH`). Additional assets -- including BTC, BNB, USDT, USDC, SOL, and XRP -- are planned for subsequent phases, each requiring a chain-specific bridge contract and watcher but sharing the core Sietch privacy layer.
+The first assets are **ETH and USDT, both on Ethereum**. On the devnet, USDT is only a stand-in for tests. Each note carries an `asset_id`, so all assets share the same ZK circuits, pool and wallet.
 
-Compliance is handled through Private Proofs of Innocence (PPOI), a mechanism adapted from prior work in the privacy protocol space. PPOI allows users to demonstrate that their funds are not linked to known illicit activity, without revealing their identity. Exchanges and counterparties can verify these proofs programmatically.
+Today Sietch checks neither addresses nor the history of money. Deposits and withdrawals are public on Ethereum. **Planned for after mainnet, not built yet:** if the user agrees, a wallet can show whoever asks, such as an exchange, which deposits a payout came from, and whoever asks then sees their amounts, times and addresses.
 
-The protocol is governed by the `SIETCH` token (570,000,000 total supply), which serves three functions: collateral for validator participation in consensus, on-chain governance voting, and validator compensation for computational work. Users do not need SIETCH to send, receive, or withdraw private payments; they interact with shielded assets (pETH, pBTC, pBNB, etc.) only.
+**Planned, not built yet:** Ethereum addresses on the official US sanctions list (OFAC) can't deposit and can't receive a payout. This also holds for forced withdrawals, refunds and the emergency exit. A refused deposit never leaves the sender. A refused payout stays locked in the vault for as long as the address is on the list. Nobody can change the list alone, and a vote can take a mistake off it. If updates of the list stop, listed addresses stay blocked and everyone else is still paid.
 
-**Phase 0 (proof of concept) is complete.** The Sietch devnet is live and operational: all ZK circuits, proof generation, on-chain verification, and bridge operations run with **production-equivalent** logic. Nothing is mocked or simulated. The project is now in active testnet development, with a detailed security audit targeted for early 2027.
+The network's own token is `SIETCH` (570,000,000 total supply). On the devnet it is only a test asset. There is no staking. Pay for operators and advisory votes are planned, not built yet. Users do not need SIETCH to send, receive or withdraw.
+
+The devnet runs real proofs and a real bridge contract on a test Ethereum chain. It uses public test keys and has known weaknesses. Its proof system and its bridge will be replaced before the public testnet. An outside audit is planned before mainnet. No date is set.
 
 > **Note on trusted setup alternatives:** The team is actively evaluating STARK-based proof systems as a path to eliminating the trusted setup requirement entirely. A STARK-based proving backend would be adopted if and only if the resulting EVM verifier gas cost is competitive with the current KZG/BN254 approach. Until that bar is met, the Hermez Perpetual Powers of Tau SRS remains the production configuration.
 
@@ -67,7 +70,7 @@ Existing solutions leave gaps:
 
 ### What Sietch does
 
-Sietch provides a unified shielded pool where assets from supported chains can be deposited, transferred privately, and withdrawn with a cryptographic proof of fund legitimacy. The privacy set grows with every deposit and internal transfer across all supported assets, making the system more private as it grows. Each shielded asset (pETH, pBTC, pBNB, etc.) is always 1:1 backed by the corresponding locked asset on its source chain.
+Sietch provides one shielded pool where assets can be deposited, transferred privately and withdrawn. The privacy set grows with every deposit and internal transfer across all supported assets, making the system more private as it grows. Each shielded asset, such as pETH, is a claim on the asset locked in the bridge contract.
 
 The initial implementation supports ETH on Ethereum. The architecture is designed from day one to extend to additional assets and chains without modifying the core ZK circuits or shielded pool mechanics.
 
@@ -87,7 +90,7 @@ Sietch does not attempt to be:
 
 ### Component diagram
 
-The diagram below shows the architecture for a single supported source chain. Each additional chain (BTC, BNB, SOL, etc.) adds a chain-specific bridge contract and watcher, but shares the same Sietch network, shielded pool, and ZK circuits.
+The diagram below shows the architecture for a single supported source chain.
 
 ```mermaid
 flowchart LR
@@ -95,35 +98,32 @@ flowchart LR
         direction TB
         Wallet["User Wallet"]
         Bridge["Bridge Contract<br/>(locks assets,<br/>verifies ZK proofs)"]
+        Check["Address check (planned)"]
+        style Check stroke-dasharray: 5 5
         Wallet -->|"1. Deposit"| Bridge
+        Check -.->|"Deposit"| Bridge
+        Check -.->|"Payout"| Bridge
     end
 
     subgraph SietchNet["Sietch Network"]
         direction TB
         Consensus["BFT Consensus<br/>(sub-second finality)"]
         SM["State Machine<br/>(verify, nullify, append)"]
-        Screen{{"Screen deposit"}}
         Pool[("Unified Shielded Pool<br/>(ZK Merkle tree)<br/>All assets, all chains")]
         Consensus --> SM
-        SM --> Screen
-        Screen -->|"Accepted"| Pool
-        Pool -->|"4. Shielded<br/>transfer"| Pool
+        SM --> Pool
+        Pool -->|"3. Shielded<br/>transfer"| Pool
     end
 
     subgraph ExtServices["External Services"]
         direction TB
-        PPOI_LP["PPOI List<br/>Providers"]
         Sponsors["Withdrawal<br/>Sponsors"]
-        Exchange["Exchange /<br/>Counterparty"]
     end
 
     Bridge -->|"2. Deposit event"| SM
-    PPOI_LP -.->|"3. Blocklist"| Screen
-    Pool -->|"5. Withdrawal proof"| Sponsors
-    Sponsors -->|"6. withdraw(proof)"| Bridge
-    Bridge -->|"7. Released asset"| Wallet
-    PPOI_LP -.->|"Public blocklist"| Wallet
-    Wallet -.->|"PPOI innocence<br/>proof (optional)"| Exchange
+    Pool -->|"4. Withdrawal proof"| Sponsors
+    Sponsors -->|"5. withdraw(proof)"| Bridge
+    Bridge -->|"6. Released asset"| Wallet
 ```
 
 ### Supported assets
@@ -133,12 +133,7 @@ The protocol is designed to support multiple assets, each with a dedicated bridg
 | Asset | Shielded form | Source chain | Bridge type | Status |
 | --- | --- | --- | --- | --- |
 | ETH | pETH | Ethereum | Solidity (UUPS proxy) | Devnet live; <br> Testnet in development |
-| BTC | pBTC | Bitcoin | To be determined | Planned |
-| BNB | pBNB | BNB Chain | EVM-compatible Solidity | Planned |
-| USDT | pUSDT | Ethereum / multi-chain | Solidity | In development |
-| USDC | pUSDC | Ethereum / multi-chain | Solidity | Planned |
-| SOL | pSOL | Solana | Native program | Planned |
-| XRP | pXRP | XRP Ledger | To be determined | Planned |
+| USDT | pUSDT | Ethereum | Solidity | Stand-in for tests on the devnet |
 
 The `asset_id` field in every shielded note distinguishes assets within the unified pool. The ZK circuits enforce value conservation per asset type, so assets cannot be mixed or converted within the privacy layer. **Cross-asset conversion** is not a protocol function.
 
@@ -146,21 +141,20 @@ The `asset_id` field in every shielded note distinguishes assets within the unif
 
 | Actor | What they must trust | What is trustless |
 | --- | --- | --- |
-| **User** | Their own device (client-side proof generation) | Bridge contract (assets locked by code, not people); ZK circuit soundness |
+| **User** | Their own device, the validators' signature on the state root, and the bridge's owner key, which can change the contract today | Whoever sends the withdrawal: the bridge checks the proof itself |
 | **Validator** | Consensus liveness of the validator set | Bridge contract; cannot forge notes, steal assets, or reverse nullifiers |
-| **Exchange** | PPOI proof verification (mathematical) | No trust in the user's identity; proof is self-contained |
-| **Bridge contract** | Source-chain security and liveness | Does not trust any single validator, relayer, or admin key for fund custody |
+| **Bridge contract** | Source-chain security and liveness | Does not trust any single validator or relayer |
 
 ### How a transaction flows (happy path)
 
 The following describes the flow for the current Ethereum implementation; the pattern generalizes to other supported chains with chain-specific bridge and watcher components.
 
-**Actors and custody:** No validator, sponsor, or protocol operator holds user funds at any point. Locked ETH sits in the bridge contract, governed by its on-chain verifier logic. Shielded value on Sietch is represented as commitments and nullifiers; a note can only be spent by presenting a ZK proof derived from the holder's nullifier key. The bridge releases ETH only upon on-chain verification of a valid withdrawal proof.
+The bridge pays only if it gets a valid proof **and** the validators' signature on the state root. A dishonest supermajority of validators could sign a false root and take funds. The current devnet must not be used for real money.
 
 1. **Deposit (Ethereum).** Alice sends ETH to the bridge contract. The bridge deducts a small protocol fee and exit reserve (15bps), locks the remaining principal, and emits a deposit event that includes Alice's Sietch **owner** key (not derivable from her Ethereum address). **Ownership:** Alice still controls the locked ETH in the sense that only a valid Sietch burn/withdraw path can release it; the bridge contract enforces that, not an operator.
 2. **Mint (Sietch).** A watcher observes the deposit event, builds a ZK mint proof, and submits a mint transaction. Validators verify the proof and append a commitment to the Merkle tree. **Ownership:** The new pETH note is spendable only with Alice's Sietch **nullifier** key; validators append state but cannot spend her note.
 3. **Shielded transfer (Sietch).** Alice generates a transfer proof on her device (value conservation, Merkle membership) and submits it. Validators record Alice's nullifier and append Bob's new commitment. **Ownership:** The note value now corresponds to Bob's commitment; Alice's nullifier cannot be reused.
-4. **Withdrawal (Ethereum).** Bob's wallet builds a ZK withdrawal proof binding the note to his chosen recipient address on Ethereum. A sponsor may submit the transaction; the bridge is the only release path. The bridge verifies the proof, checks the nullifier against Sietch state, validates the Merkle root against relayed history, and sends ETH to Bob's address. Withdrawal gas is reimbursed from the pooled exit reserve. **Ownership:** Bob receives ETH from the contract; there is no on-chain link between Alice's deposit address and Bob's payout address.
+4. **Withdrawal (Ethereum).** Bob's wallet builds a ZK withdrawal proof binding the note to his chosen recipient address on Ethereum. A sponsor may submit the transaction; the bridge is the only release path. The bridge verifies the proof, checks the nullifier against Sietch state, validates the Merkle root against relayed history, and sends ETH to Bob's address. Withdrawal gas is reimbursed from the pooled exit reserve. **Ownership:** Bob receives ETH from the contract; the payout doesn't name Alice, but similar amounts and times can still link it to her deposit.
 
 ---
 
@@ -174,7 +168,7 @@ The core data structures are:
 
 **Nullifier:** Deterministic per note, derived from the owner's secret key and the commitment. Published when a note is spent. The nullifier set is an append-only store that prevents double-spending.
 
-**Commitment tree:** An append-only Merkle tree using a ZK-optimized hash function. New commitments are appended as leaves. Commitments from all supported assets share the same tree, growing a single unified privacy set. The tree root is relayed to each source-chain bridge contract after each finalized block.
+**Commitment tree:** An append-only Merkle tree using a ZK-optimized hash function. New commitments are appended as leaves. Commitments from all supported assets share the same tree, growing a single unified privacy set. Validators sign state roots. A withdrawal shows the bridge that signature. No root is sent to Ethereum after each block.
 
 ### State transitions
 
@@ -198,9 +192,9 @@ The Sietch network uses a BFT consensus protocol built on Commonware primitives:
 | Validator set (mature) | Permissionless with SIETCH staking requirements |
 | Implementation | Rust-native |
 
-Validators order transactions, verify ZK proofs, maintain the commitment tree and nullifier set, and produce state roots. The block leader relays the current Merkle root to each source-chain bridge contract after each finalized block.
+Validators order transactions, verify ZK proofs, maintain the commitment tree and nullifier set, and produce state roots. Validators sign state roots. A withdrawal shows the bridge that signature. No root is sent to Ethereum after each block.
 
-Validators do not control user funds. Each bridge contract responds only to valid ZK proofs, regardless of validator behavior. A validator set that goes offline does not endanger deposited assets; the bridge's escape hatch activates automatically if the state root is not updated within a configurable timeout period, allowing depositors to withdraw using their original deposit records.
+The bridge pays only if it gets a valid proof **and** the validators' signature on the state root. A dishonest supermajority of validators could sign a false root and take funds. The current devnet must not be used for real money.
 
 ### Upgrade path
 
@@ -208,20 +202,16 @@ The bridge contract uses the UUPS (Universal Upgradeable Proxy Standard) proxy p
 
 - The proxy contract is immutable and holds all locked assets
 - The implementation contract is upgradeable via the contract owner
-- Before mainnet, the single-key owner will be replaced with a multisig and timelock (see Section 7)
-- All upgrades require a 48-hour timelock delay after governance approval
+- Today one owner key can upgrade the contract at once, without a delay. Planned, not built yet: contracts that nobody can upgrade.
 
-An escape hatch is hardcoded into the bridge. If the state root goes stale for a predefined timeout period (indicating the Sietch chain has halted), depositors can withdraw their original deposits directly, bypassing the normal ZK withdrawal path. This mechanism is automatic, with no admin key required.
+If no withdrawal with a new root has succeeded for 7 days, the original depositor can take back an ETH deposit. This works only after at least one withdrawal has succeeded, and it doesn't cover tokens or money received from others. Planned, not built yet: an exit for whoever owns the money.
 
 ### External integrations
 
 | Dependency | Trust model |
 | --- | --- |
-| **Source-chain L1s** | Settlement and bridge security inherited from each source chain's consensus. Currently: Ethereum. Planned: Bitcoin, BNB Chain, Solana, XRP Ledger. |
-| **Withdrawal sponsor network** | Submits withdrawal proofs on behalf of users. On Ethereum, this uses the EIP-4337 bundler infrastructure. Other chains will use chain-appropriate sponsor mechanisms. If sponsors are unavailable, users can submit proofs directly. |
-| **PPOI list providers** | Publish datasets of known-bad transactions. Multiple independent providers (Chainalysis, Elliptic, etc.) reduce single-provider risk. PPOI proofs are optional for counterparties. |
-
-> **Research note:** The research team is also evaluating an in-house PPOI list alongside third-party providers. Nothing here commits the project to either model; the design stays compatible with external lists if we ship our own feed or rely on partners.
+| **Source-chain L1s** | Settlement and bridge security inherited from each source chain's consensus. Currently: Ethereum. |
+| **Withdrawal sponsor network** | Submits withdrawal proofs on behalf of users. If sponsors are unavailable, users can submit proofs directly. |
 
 ### ZK proof system
 
@@ -235,21 +225,20 @@ The proving system uses Halo2 with KZG commitments over the BN254 curve:
 | Hash (non-ZK) | Keccak256 | EVM standard; used for Ethereum bridge interactions |
 | On-chain verification | SHPLONK verifier | Generated deterministically from the circuit; deployed as immutable bytecode |
 
-Proof generation runs entirely on the user's device (client-side). Private inputs (keys, note values, blinding factors) never leave the user's wallet. Proving keys are distributed via CDN with content-addressed fallback, cached locally after first download.
+Proof generation runs entirely on the user's device (client-side). Private inputs (keys, note values, blinding factors) never leave the user's wallet.
 
 ### Key management
 
-Users generate an independent mnemonic for their Sietch identity. Key derivation produces three keys from the mnemonic seed using a deterministic one-way derivation scheme:
+Key derivation produces two keys from the mnemonic seed using a deterministic one-way derivation scheme:
 
 - **Nullifier key (nk):** spending authority. Authorizes consuming shielded notes.
-- **View key (vk):** read-only access to the user's transaction history.
 - **Owner:** public identifier included in note commitments. Derived from the nullifier key.
 
 The derivation chain is one-way at every step: the owner cannot be reversed to recover the nullifier key, and the nullifier key cannot be reversed to recover the seed.
 
-The Sietch identity has no cryptographic link to any source-chain address. The deposit flow uses two separate identities: a source-chain wallet (e.g. MetaMask for Ethereum, a Bitcoin wallet for BTC) signs the deposit transaction, and the Sietch wallet provides the `owner` key for the bridge calldata. The two identities are architecturally decoupled. On Ethereum, the source-chain wallet connects via WalletConnect v2; other chains will use their native connection protocols.
+The Sietch identity has no cryptographic link to any source-chain address. The deposit flow uses two separate identities: a source-chain wallet (e.g. MetaMask for Ethereum) signs the deposit transaction, and the Sietch wallet provides the `owner` key for the bridge calldata. The two identities are architecturally decoupled. There is no wallet app for users yet.
 
-At rest, the seed is encrypted with AES-256-GCM using a passphrase-derived key. The mnemonic is displayed once at wallet creation and never stored.
+The current command-line wallet stores the seed unencrypted on disk. It is a test tool. A wallet for real money must encrypt the seed, and that is planned.
 
 > **Note:** The architecture described above reflects the current Ethereum implementation. As additional assets are integrated, sponsored withdrawal mechanisms and escape hatch designs will be extended to accommodate each source chain's native primitives. The Ethereum flow is considered stable; all future changes to shared architecture will be backward-compatible or additive. Asset-specific details will be documented in per-asset integration appendices.
 
@@ -281,21 +270,20 @@ At rest, the seed is encrypted with AES-256-GCM using a passphrase-derived key. 
 
 | Attack vector | Risk | Mitigation |
 | --- | --- | --- |
-| Bridge contract bugs | High impact | UUPS proxy with timelock; escape hatch; targeted security audit (early 2027); formal invariant testing with Foundry (fuzz and invariant campaigns) |
+| Bridge contract bugs | High impact | The bridge contract has unit tests. Fuzz and invariant tests are planned for the new contracts. An outside audit is planned before mainnet. No date is set. |
 | ZK circuit soundness failure | High impact, low probability | Halo2 is a mature proving system; circuits are compact; SHPLONK verifier generated deterministically |
-| Validator collusion (censorship) | Medium | Growing validator set; encrypted mempool in active development; users can always exit via bridge escape hatch |
+| Validator collusion (censorship) | Medium | Growing validator set. Planned, not built yet: forced withdrawals through Ethereum. |
 | Validator collusion (fork) | Low (BFT threshold) | Requires >1/3 Byzantine validators; state roots are verified against the bridge's root history |
 | Merkle root relay manipulation | Medium | Multiple relayers; bridge maintains a bounded history of recent roots; withdrawal proofs must reference a known root |
-| Deposit/withdrawal linkability | Privacy concern | Unified pool across all assets; internal transfers break amount links; configurable time delay; sponsored withdrawals hide sender address; PPOI proofs do not leak identity |
+| Deposit/withdrawal linkability | Privacy concern | Unified pool across all assets; internal transfers break amount links; configurable time delay; sponsored withdrawals hide sender address |
 | Front-running shielded transfers | Not applicable | Transfer amounts are hidden; validators see only ZK proofs, not plaintext values |
-| Upgrade key compromise | High impact (pre-multisig) | Migration to multisig/timelock before mainnet; 48-hour delay; transparent governance process |
-| Proving key substitution | Medium | CDN-hosted with content-addressed fallback; cryptographic integrity checks; keys versioned by circuit release |
+| Upgrade key compromise | High impact (pre-multisig) | Today one owner key can upgrade the contract at once, without a delay. Planned, not built yet: contracts that nobody can upgrade. |
 
 ### Audit status
 
-No third-party security audit has been completed as of this writing. A comprehensive audit covering the bridge contract, ZK circuits, and state machine is targeted for early 2027. This timeline is not finalized.
+No third-party security audit has been completed as of this writing. An outside audit is planned before mainnet. No date is set.
 
-The bridge contract is tested with Foundry: unit tests, fuzz testing, and invariant testing campaigns. The ZK circuits are tested with native Rust test suites.
+The bridge contract has unit tests. Fuzz and invariant tests are planned for the new contracts. The ZK circuits are tested with native Rust test suites.
 
 ### 5.1 Post-Quantum Cryptography
 
@@ -313,20 +301,20 @@ Three classes of quantum attack are relevant to Sietch:
 
 #### Sietch vulnerability surface
 
-Sietch has five cryptographic surfaces relevant to quantum attack. Two are already quantum-resistant. Three require architectural changes.
+Sietch has several cryptographic surfaces relevant to quantum attack. The hash-based ones are already resistant. The others must change.
 
 | # | Surface | Current primitive | Quantum status | Impact of break |
 | --- | --- | --- | --- | --- |
 | 1 | **KZG trusted setup** | Hermez Perpetual Powers of Tau SRS (BN254) | Vulnerable (on-setup) | Attacker recovers the toxic waste scalar, then forges SHPLONK proofs classically and indefinitely: mint fake notes, forge burn proofs, drain every bridge |
 | 2 | **Proof system soundness** | Halo2 with KZG/SHPLONK commitments over BN254 | Vulnerable (at-rest) | Attacker breaks the binding property of KZG commitments; SNARK soundness collapses; verifier can no longer distinguish valid proofs from forgeries |
 | 3 | **Bridge admin authentication** | Ethereum ECDSA (secp256k1) | Vulnerable (at-rest) | Attacker derives the bridge owner private key from its on-chain public key; can upgrade the bridge contract or pause withdrawals |
-| 4-5 | **Key derivation, note commitments, nullifiers, Merkle tree, stealth owners** | Poseidon hash over BN254 scalar field | **Quantum-resistant** | Shor's algorithm does not apply to hash functions; Grover's quadratic speedup is consumed by error correction overhead |
+| 4 | **Validator signatures and node identities** | BLS12-381 and Ed25519 | Vulnerable (at-rest) | An attacker derives validators' private keys, signs a false state root and finalizes false blocks |
+| 5-6 | **Key derivation, note commitments, nullifiers, Merkle tree, stealth owners** | Poseidon hash over BN254 scalar field | **Quantum-resistant** | Shor's algorithm does not apply to hash functions; Grover's quadratic speedup is consumed by error correction overhead |
 
 These surfaces use no elliptic curve operations. The full key derivation chain is:
 
 ```text
 nk    = Poseidon(seed, 0)
-vk    = Poseidon(seed, 1)
 owner = Poseidon(nk, 0)
 nullifier = Poseidon(nk, commitment)
 commitment = Poseidon(asset_id, owner, value, blinding)
@@ -348,7 +336,7 @@ Replace KZG/SHPLONK with FRI (Fast Reed-Solomon Interactive Oracle Proof of Prox
 | Deploy a STARK/FRI verifier contract on Ethereum | FRI verification in EVM is feasible today (StarkWare's SHARP verifier is on mainnet). Gas cost is higher than BN254 precompile verification. | None |
 | Transitional option: STARK-to-Groth16 wrapping | Wrap a FRI/STARK proof in a Groth16 proof for lower-gas EVM verification. The inner proof is quantum-safe; the outer wrapper remains quantum-vulnerable but can be swapped out later. This is the approach used by SP1 and Risc Zero. | None |
 
-After Phase A, the proving pipeline has no ECDLP dependency and no trusted setup. All Sietch-internal operations become quantum-resistant.
+After Phase A, proofs no longer depend on elliptic curves or a trusted setup. Validator votes, bridge signatures and node links need their own change.
 
 ##### Phase B: Post-quantum bridge admin authentication (addresses Surface 3)
 
@@ -368,10 +356,10 @@ The protocol is considered post-quantum when all of the following hold:
 
 1. The polynomial commitment scheme is hash-based (FRI or equivalent). No KZG, no BN254 pairings, no trusted setup.
 2. Bridge verifier contracts accept only hash-based proofs (or a STARK-to-PQC-SNARK wrapper where the outer layer is also post-quantum).
-3. Bridge administrative keys are secured by a post-quantum signature scheme, not by ECDSA.
+3. Bridge administrative keys, validator signatures and node identities use post-quantum schemes.
 4. No ECDLP assumption appears anywhere in the protocol's security model.
 
-If criterion 4 holds, no component of Shor's algorithm is useful against any part of the Sietch protocol. Key derivation, note commitments, nullifiers, Merkle paths, stealth owners, and seed encryption at rest (AES-256-GCM) already satisfy this criterion today.
+Key derivation, note commitments, nullifiers and Merkle paths already meet criterion 4. The proof system, the bridge owner's key, validator signatures and node identities do not. Seeds are not encrypted at rest today.
 
 #### Retroactive privacy
 
@@ -399,10 +387,10 @@ Quantum computers do not threaten the confidentiality of past Sietch transaction
 
 | Token type | Examples | Function | Backing |
 | --- | --- | --- | --- |
-| **Shielded assets** | pETH, pBTC, pBNB, pUSDT, pUSDC, pSOL, pXRP | Private representation of a deposited source-chain asset | Always 1:1 backed by the corresponding asset locked in its source-chain bridge contract. Not separate assets: cryptographic commitments representing claims on deposited funds. |
-| **SIETCH** | N/A | Validator staking, governance voting, validator compensation for computational work | Functional protocol component. No fixed backing. |
+| **Shielded assets** | pETH, pUSDT | Private representation of a deposited source-chain asset | Always 1:1 backed by the corresponding asset locked in its source-chain bridge contract. Not separate assets: cryptographic commitments representing claims on deposited funds. |
+| **SIETCH** | N/A | Planned, not built yet: pay for operators and advisory votes | Functional protocol component. No fixed backing. |
 
-Users interact with shielded assets (pETH, pBTC, etc.) for payments. They do not need to acquire or hold SIETCH to send, receive, or withdraw. Currently, only pETH is operational; additional shielded assets will be activated as their source-chain bridges are deployed.
+Users interact with shielded assets (such as pETH) for payments. They do not need to acquire or hold SIETCH to send, receive, or withdraw. Currently, only pETH is operational; additional shielded assets will be activated as their source-chain bridges are deployed.
 
 ### SIETCH token
 
@@ -412,9 +400,8 @@ Users interact with shielded assets (pETH, pBTC, etc.) for payments. They do not
 
 | Function | Detail |
 | --- | --- |
-| Validator staking | Required to operate a validator node on the Sietch network |
-| Governance | Vote on protocol parameter changes, treasury budgets and spending, and contract upgrades |
-| Validator compensation | Validators receive SIETCH distributions as compensation for computational work performed: proof verification, state root production, and block consensus participation |
+| Governance | Planned, not built yet: advisory votes. No contract reads them |
+| Pay for operators | Planned, not built yet |
 
 ### Genesis allocation
 
@@ -467,12 +454,11 @@ Over time, the share of supply held by the founding team is expected to fall rel
 
 | Component | Current controller | Target (mainnet) |
 | --- | --- | --- |
-| Bridge contract upgrade | Single owner key | DAO multisig + 48-hour timelock |
-| State root relay | Enumerable relayer set (validator-operated) | Same (permissionless with staking) |
+| Bridge contract upgrade | Single owner key | Planned: no upgrades |
+| State root | Validators sign state roots. A withdrawal shows the bridge that signature. No root is sent to Ethereum after each block. | Same |
 | Treasury address | Contract owner | DAO governance vote |
 | Fee parameters | Contract owner | DAO governance vote |
 | Exit reserve rate | Contract owner | DAO governance vote |
-| PPOI list updates | Contract owner | DAO governance vote |
 | Emergency pause | Contract owner | 3-of-5 DAO multisig |
 
 ### Centralization disclosure
@@ -487,8 +473,6 @@ SIETCH holders will vote on:
 
 - Protocol parameter changes (fee rate, exit reserve rate, time delay)
 - Protocol treasury spending decisions
-- Contract upgrades (via UUPS proxy)
-- PPOI list provider additions or removals
 - Validator staking requirements
 
 Specific thresholds (quorum, supermajority requirements, proposal lifecycle, veto mechanisms) are not finalized and will be published in a dedicated governance specification before mainnet.
@@ -498,10 +482,10 @@ Specific thresholds (quorum, supermajority requirements, proposal lifecycle, vet
 | Layer | Trigger | Action | Who controls it |
 | --- | --- | --- | --- |
 | Pause | Critical bug discovered | Bridge pauses withdrawals; deposits remain open | DAO multisig (3-of-5) |
-| Upgrade | Bug fix ready | New implementation deployed via UUPS proxy | DAO vote + 48-hour timelock |
-| Escape hatch | State root stale beyond timeout | Depositors withdraw original deposits directly | Hardcoded in contract; automatic; no admin key |
+| Upgrade | Bug fix ready | Planned: no upgrades | Planned: no upgrades |
+| Escape hatch | No withdrawal with a new root has succeeded for 7 days | The original depositor can take back an ETH deposit. This works only after at least one withdrawal has succeeded, and it doesn't cover tokens or money received from others. | The contract's code, which one owner key can upgrade today |
 
-The escape hatch is the primary safety mechanism. It ensures that users can always recover their deposited assets even if the Sietch chain halts entirely, the validator set collapses, or a critical ZK bug is discovered. It requires no human intervention and cannot be disabled. Each source-chain bridge includes its own escape hatch.
+If no withdrawal with a new root has succeeded for 7 days, the original depositor can take back an ETH deposit. This works only after at least one withdrawal has succeeded, and it doesn't cover tokens or money received from others. Planned, not built yet: an exit for whoever owns the money.
 
 ---
 
@@ -509,10 +493,10 @@ The escape hatch is the primary safety mechanism. It ensures that users can alwa
 
 ### Phase 0: Proof of concept (completed -- devnet live)
 
-Phase 0 is complete. The devnet is live and operational with production-equivalent logic across all components.
+The devnet runs real proofs and a real bridge contract on a test Ethereum chain. It uses public test keys and has known weaknesses. Its proof system and its bridge will be replaced before the public testnet.
 
 - ZK circuits (mint, transfer, burn) implemented and tested with real cryptographic proofs
-- Ethereum bridge contract deployed with on-chain ZK verification (not mocked or simulated)
+- Bridge contract on a test Ethereum chain, with on-chain ZK verification
 - On-chain SHPLONK/BN254 verifier operational
 - Watcher batch proving pipeline (parallel proof generation with persistence)
 - CLI wallet with full deposit/transfer/withdraw flow
@@ -525,22 +509,16 @@ Phase 0 is complete. The devnet is live and operational with production-equivale
 **Depends on:** Phase 0 completion (done)
 
 - Validator set expansion to a curated multi-node set
-- PPOI integration
-- Multisig migration for bridge upgrade authority
 - Web application (deposit, send, withdraw)
-- Proving key distribution infrastructure
-- WalletConnect v2 integration for Ethereum-side operations
 - Address format standardization and coin type registration
-- View key features for selective disclosure
 
 ### Phase 2: Security and audit
 
 **Depends on:** Phase 1 feature-complete; multisig deployed
 
-- Comprehensive security audit (bridge contract, ZK circuits, state machine) -- targeted early 2027
+- An outside audit (bridge contract, ZK circuits, state machine) is planned before mainnet. No date is set.
 - Bug bounty program launch
 - Formal invariant specification for bridge contract
-- Encrypted mempool (censorship resistance)
 - Testnet stress testing (sustained high-throughput minting, concurrent withdrawals)
 
 ### Phase 3: Mainnet
@@ -551,13 +529,12 @@ Phase 0 is complete. The devnet is live and operational with production-equivale
 - SIETCH token genesis distribution
 - DAO governance activation
 - Public validator set with SIETCH stake requirements
+- Planned: the check of addresses works before the first real deposit.
 
 ### Phase 4: Ecosystem expansion
 
 **Depends on:** Mainnet stability; anonymity set growth
 
-- Additional bridge deployments: BTC, BNB, USDT/USDC, SOL, XRP (each requiring a chain-specific bridge contract and watcher)
-- Exchange integrations (PPOI verification documentation for counterparties)
 - Wallet integrations (MetaMask Snap for Ethereum; chain-native wallet support for other ecosystems)
 - Dandelion++ network-layer privacy
 
@@ -580,7 +557,7 @@ Phase 0 is complete. The devnet is live and operational with production-equivale
 | Proving key integrity | Medium | Users must download proving keys on first use. Integrity is checked cryptographically, but a compromised CDN could serve malicious keys. Content-addressed fallback reduces this exposure. |
 | Client-side proof generation performance | Medium | Proof generation time varies by device capability. Mobile devices may experience longer generation times. |
 | Commonware consensus maturity | Medium | The consensus layer uses Commonware primitives that are newer than established BFT implementations. |
-| Multi-chain bridge surface area | Medium | Each additional source chain introduces a new bridge contract with its own security profile, verification model, and trust assumptions. Non-EVM chains (Bitcoin, Solana, XRP Ledger) require novel bridge designs that have not been specified or audited. |
+| Multi-chain bridge surface area | Medium | Each additional source chain introduces a new bridge contract with its own security profile, verification model, and trust assumptions. Non-EVM chains require novel bridge designs that have not been specified or audited. |
 
 ### Operational risks
 
@@ -596,8 +573,8 @@ Phase 0 is complete. The devnet is live and operational with production-equivale
 | Risk | Detail |
 | --- | --- |
 | Token classification uncertainty | SIETCH is described in this document as a functional protocol component for network operations and governance. Regulators may still apply securities or other frameworks depending on facts and jurisdiction. A newly launched network with concentrated token distribution can present a different factual posture than an established, broadly distributed network. Broader participation in validation and governance over time is the primary mitigation this document describes for that uncertainty. |
-| Privacy protocol scrutiny | Privacy-preserving protocols face ongoing regulatory attention. Recent U.S. Treasury reporting on digital assets and illicit finance (including materials published in March 2026) and related DOJ enforcement guidance discuss legitimate uses of non-custodial privacy tools alongside other enforcement priorities; that does not guarantee future treatment, and policy can change. |
-| Developer liability | The question of whether non-custodial software developers face money transmitter obligations is legally unresolved in some jurisdictions. |
+| Privacy protocol scrutiny | Privacy-preserving protocols face ongoing regulatory attention. Recent U.S. Treasury reporting on digital assets and illicit finance (including materials published in March 2026) and related DOJ enforcement guidance discuss legitimate uses of privacy tools alongside other enforcement priorities; that does not guarantee future treatment, and policy can change. |
+| Developer liability | The question of whether software developers face money transmitter obligations is legally unresolved in some jurisdictions. |
 | International variance | Regulatory frameworks differ by jurisdiction. Users are responsible for compliance with their local laws. |
 
 ### Dependency risks
@@ -605,14 +582,14 @@ Phase 0 is complete. The devnet is live and operational with production-equivale
 | Dependency | Risk |
 | --- | --- |
 | Source-chain L1s | Bridge security is inherited from each source chain. A consensus failure on any supported chain would affect that chain's bridge. Currently: Ethereum. Each additional chain introduces its own dependency risk profile. |
-| Withdrawal sponsor infrastructure | If sponsors are unavailable on a given chain, sponsored withdrawals fail for that chain. Users can still submit proofs directly at higher gas cost. On Ethereum, this uses EIP-4337 bundlers; other chains will use chain-appropriate mechanisms. |
-| PPOI list providers | If all list providers go offline, new PPOI proofs cannot be generated for incoming deposits. Existing proofs remain valid. |
+| Withdrawal sponsor infrastructure | If sponsors are unavailable on a given chain, sponsored withdrawals fail for that chain. Users can still submit proofs directly at higher gas cost. |
+| List of blocked addresses (planned) | If its updates stop, new listings don't count. Listed addresses stay blocked, and everyone else is still paid. |
 
 ### Open problems
 
 - Governance mechanism design is incomplete: quorum thresholds, proposal lifecycle, and veto mechanisms are not specified.
 - Slashing conditions for validators are not defined.
-- Non-EVM bridge designs (BTC, SOL, XRP) have not been specified beyond the data model and `asset_id` integration point.
+- Non-EVM bridge designs have not been specified beyond the data model and `asset_id` integration point.
 - Network-layer privacy (Dandelion++) is deferred to V2; Tor-compatible nodes are the V1 mitigation.
 
 ---
@@ -645,17 +622,17 @@ The Halo2 fork referenced by the implementation has been audited by Trail of Bit
 
 ### Deployed contracts
 
-The Ethereum bridge contracts are deployed on a public testnet with verified source. Addresses and deployment notes will be published through official channels.
+The bridge contracts run on our own test Ethereum chain.
 
 Mainnet addresses will be published after the security audit completes and the governance multisig is live. Additional chains will be listed as each deployment reaches readiness.
 
 ### Audit reports
 
-None as of this version. Security audit targeted for early 2027 (see Section 8).
+None as of this version. An outside audit is planned before mainnet. No date is set.
 
 ### Testnet access
 
-The Sietch devnet runs production-equivalent logic across components and remains under active development. The node RPC surface (JSON-RPC v1) is documented and frozen for this phase. Testnet access details will be published through official channels.
+The devnet runs real proofs and a real bridge contract on a test Ethereum chain. It uses public test keys and has known weaknesses. Its proof system and its bridge will be replaced before the public testnet. The node RPC surface (JSON-RPC v1) is documented and frozen for this phase. Testnet access details will be published through official channels.
 
 ---
 
@@ -663,26 +640,24 @@ The Sietch devnet runs production-equivalent logic across components and remains
 
 | Term | Definition |
 | --- | --- |
-| **Shielded asset (pETH, pBTC, ...)** | Privacy-preserving representation of a deposited source-chain asset in Sietch. Backed 1:1 by the asset locked in that chain's bridge contract. pETH is the first shielded asset (Ethereum/ETH). |
-| **SIETCH** | Native token for validator staking, governance voting, and validator compensation for computational work. Fixed total supply: 570,000,000. |
-| **Shielded note** | Commitment to ownership of an amount of a shielded asset (e.g. pETH, pBTC). Stored as a leaf in the commitment Merkle tree. |
+| **Shielded asset (such as pETH)** | Privacy-preserving representation of a deposited source-chain asset in Sietch. Backed 1:1 by the asset locked in that chain's bridge contract. pETH is the first shielded asset (Ethereum/ETH). |
+| **SIETCH** | The network's own token. Fixed total supply: 570,000,000. There is no staking. Pay for operators and advisory votes are planned, not built yet. Users don't need it. |
+| **Shielded note** | Commitment to ownership of an amount of a shielded asset (e.g. pETH). Stored as a leaf in the commitment Merkle tree. |
 | **Commitment** | ZK-friendly hash of note fields (asset id, owner, value, blinding). On-chain publication hides note contents. |
 | **Nullifier** | Value derived from the note and nullifier key; published on spend to prevent double-spending. |
 | **Commitment tree** | Append-only Merkle tree (ZK-oriented hash) of all note commitments. |
-| **PPOI** | Private Proofs of Innocence: ZK evidence that funds are not tied to flagged activity, without identifying the user. |
 | **Nullifier key (nk)** | Secret key that authorizes spending a note; derived from the wallet seed. |
-| **View key (vk)** | Read-only key for transaction history; derived from the wallet seed. |
 | **Owner** | Public Sietch identifier from the nullifier key (one-way); included in commitments. |
 | **Bridge contract** | Source-chain contract or program that locks deposits and releases funds after a valid ZK withdrawal proof. Ethereum is the first deployment. |
 | **Exit reserve** | Pooled gas reserve from per-deposit contributions; reimburses sponsors who broadcast user withdrawals. |
-| **State root** | Commitment tree root relayed to each source-chain bridge after finalized blocks. |
+| **State root** | Commitment tree root. Validators sign state roots. A withdrawal shows the bridge that signature. No root is sent to Ethereum after each block. |
 | **Escape hatch** | Bridge clause that lets depositors reclaim funds if the state root stalls past a timeout. Automatic; no admin key. |
 | **UUPS** | Universal Upgradeable Proxy Standard: upgrade logic in the implementation; proxy bytecode is fixed. |
 | **Halo2** | Sietch's proof system: polynomial IOPs with KZG over BN254. Universal setup (Hermez Perpetual Powers of Tau); no per-circuit trusted setup. |
 | **BN254** | Curve for proof verification. EVM precompiles (EIP-196/197) on Ethereum; other chains use their own verifier paths. |
 | **Poseidon** | Circuit-efficient hash for commitments, nullifiers, keys, and the Merkle tree. |
 | **BFT** | Byzantine fault tolerance: Sietch tolerates fewer than one-third dishonest validators. |
-| **Source chain** | Public chain where the original asset lives (e.g. Ethereum for ETH, Bitcoin for BTC); each has its own bridge. |
+| **Source chain** | Public chain where the original asset lives (e.g. Ethereum for ETH); each has its own bridge. |
 | **asset_id** | Field identifying asset type and source chain; enforces conservation per asset in the unified pool. |
 | **BSL** | Business Source License: source is public and auditable; commercial use is restricted for a defined period, after which the license converts to an approved open-source license. |
 
@@ -696,7 +671,7 @@ This document describes the design, architecture, and intended operation of the 
 
 **No guarantee of completeness.** The protocol is under active development. Features, parameters, and timelines in this document may change. The roadmap states current intent and is not a commitment.
 
-**Software, not a service.** The Sietch protocol is published as open-source software. The bridge is non-custodial: no party holds, controls, or routes user funds on users' behalf. Use is at your own risk.
+**Software, not a service.** The contracts and these documents are public on GitHub. Use is at your own risk.
 
 **Audit status.** The protocol has not been independently audited as of this version. Review Section 9 before relying on this design.
 
@@ -714,6 +689,11 @@ This document describes the design, architecture, and intended operation of the 
 | Halo2-axiom audited by Trail of Bits and Spearbit | Axiom audit reports (linked from crates.io) |
 | Poseidon-primitives audited (Scroll fork) | Scroll audit reports |
 | RAILGUN ~$94M TVL | Public dashboards and RAILGUN documentation |
-| PPOI blocked $530K Inferno Drainer, $9.5M zkLend | RAILGUN public communications |
 | EIP-196/197 BN254 precompiles | Ethereum Yellow Paper; EIP-196/197 |
 | BFT requires n >= 3f+1 | Standard BFT references (PBFT, Tendermint) |
+
+---
+
+## Changes
+
+- **0.6.0 (December 2026):** Corrected what this document says about today's devnet: privacy, what the bridge trusts, wallet storage, upgrades, tests, audits and supported assets. Removed features that don't exist. What is planned is now marked as planned.
