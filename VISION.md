@@ -1,7 +1,7 @@
 # Sietch Vision
 
-> **Version:** 1.2.0
-> **Date:** June 2026
+> **Version:** 1.3.0
+> **Date:** December 2026
 > **Status:** Public summary. Subject to refinement as the protocol matures.
 
 > Sietch is a privacy-first payment network. This document explains what it does and why it exists. It is not investment advice. It does not promise any financial return, and it says nothing about token prices or fee volume. You do not need to hold SIETCH to deposit, send, or withdraw money on the network.
@@ -13,10 +13,11 @@
 - [3. Who Sietch Is For](#3-who-sietch-is-for)
 - [4. Core Principles](#4-core-principles)
 - [5. What Sietch Is Not](#5-what-sietch-is-not)
-- [6. Staying Clean Without Asking for Your ID](#6-staying-clean-without-asking-for-your-id)
+- [6. What Sietch Checks, and What It Does Not](#6-what-sietch-checks-and-what-it-does-not)
 - [7. Two Tokens, Two Jobs](#7-two-tokens-two-jobs)
 - [8. The Name](#8-the-name)
 - [9. Path Forward](#9-path-forward)
+- [Changes](#changes)
 
 ## 1. The Problem
 
@@ -40,7 +41,7 @@ Behind the scenes, everyone's funds sit together in one shared, hidden pool. Whe
 
 The private coins inside Sietch are not new assets to speculate on. Each one is backed one-for-one by the real coins locked in the contract you deposited into. Think of it as your money wearing an invisibility cloak while it is inside the network. When you withdraw, the cloak comes off and you get your ordinary coins back.
 
-The first network Sietch supports is Ethereum, where you deposit ETH and it becomes pETH ("private ETH") inside the pool. The same design extends to other blockchains and their assets: Bitcoin, stablecoins like USDT and USDC, and others are planned, each shielded the same way (pBTC, pUSDT, and so on). The privacy machinery in the middle does not change from one network to the next.
+The first network Sietch supports is Ethereum, where you deposit ETH and it becomes pETH ("private ETH") inside the pool. USDT on Ethereum is planned, shielded the same way (pUSDT).
 
 There is a small flat fee when you deposit, and no percentage fee when you withdraw. Part of that deposit fee is set aside so that withdrawals can be paid for on your behalf, which means you do not need to keep spare coins around just to get your money out.
 
@@ -67,42 +68,32 @@ Sietch is built for ordinary, legitimate payments. It is not built to help anyon
 |---|---|
 | **Private by default** | Every payment inside Sietch is hidden. There is no privacy setting to switch on and no way to accidentally leave it off. |
 | **No ID required** | The network never asks for your name, your documents, or any personal information. It does not have any to leak. |
-| **Built to stand up legally** | Open code, a contract that nobody can raid, and built-in screening of deposits. No single company can freeze your money or quietly change the rules. |
+| **Built to stand up legally** | The new contracts are planned so that nobody can change them. Addresses on the official US sanctions list will be refused (planned, not built yet). |
 | **Payments only** | Sietch is a way to pay people. It is not a trading platform, a lending app, or a place to chase returns. |
-| **Secured by math, not by trust** | Your funds are protected by cryptographic proofs that the underlying blockchain itself checks before releasing anything. You do not have to trust an operator to behave. |
-| **Open to everyone** | The code is public. Anyone can read it, run part of the network, check the proofs, or build their own version. |
+| **Checked on Ethereum** | Ethereum pays a withdrawal only if it gets a valid proof and the signature of Sietch's validators. So you also rely on the validators. Today's network is a test, not a place for real money. |
+| **Open to read** | The contracts and these documents are public. Anyone can read them. |
 
 ## 5. What Sietch Is Not
 
 - **Not a trading or lending platform.** No swaps, no loans, no yield, no liquidations.
 - **Not a general blockchain.** It does not run arbitrary apps. Other networks already do that well.
-- **Not a mixer.** A mixer just shuffles coins together to muddy the trail. Sietch is a payment network with clear rules: deposits are screened, and there is a short waiting period before funds become spendable. Same outcome of privacy, very different design and intent.
+- **Not a mixer.** Sietch is a payment network: you can pay, get paid and keep money in it.
 - **Not a new asset to bet on.** The private coins inside Sietch are always just your deposited coins in disguise, backed one-for-one. SIETCH is a separate token used to run the network, not to pay people.
-- **Not a custodian.** No company holds your money. The contract is the only thing in charge of it, and even the team cannot reach in and take it.
 
-## 6. Staying Clean Without Asking for Your ID
+## 6. What Sietch Checks, and What It Does Not
 
-Most privacy tools face the same hard question: how do you keep out stolen or sanctioned money without spying on everyone else? Sietch answers it with a feature called **Private Proofs of Innocence**.
+Today Sietch checks neither addresses nor where money comes from. It does not ask who you are. Deposits and withdrawals are visible to everyone on Ethereum, so an exchange may ask you about them.
 
-The plain-English version: when money enters the network, Sietch can prove that it did not come from a known-bad source, without revealing anything about you. It is like getting a clean bill of health from a doctor that you can show to anyone, while the doctor never tells them a single detail about your visit.
+**Planned for after mainnet, not built yet:** if you agree, your wallet can show whoever asks which deposits a payout came from, and they then see the amounts, times and addresses.
 
-Here is roughly how it works:
-
-1. When you deposit, there is a short waiting period while the public "bad address" lists (maintained by well-known security firms) have a chance to update.
-2. The network builds a hidden proof that says, in effect, "this money is not on any of those lists." Your identity is never part of it.
-3. As the money moves through later private payments, that clean-history proof travels along with it.
-4. When you eventually withdraw, an exchange or business on the other side can check the proof and confirm the funds are clean. They never see your ID, and they do not have to trust any middleman.
-
-Separately, addresses on official sanctions lists are blocked at the front door and cannot get in at all. The waiting period and the choice of which lists to use are decided by the network's governance, not by any one person or company.
-
-The result: people who want privacy get it, and businesses that have to follow the rules can still do their checks.
+**Planned, not built yet:** whoever is on the official US sanctions list can't deposit and can't receive a payout, not even through the emergency exit. A refused payout stays locked for as long as the address is on the list. Nobody can change the list alone, and a vote can take a mistake off it.
 
 ## 7. Two Tokens, Two Jobs
 
 Sietch uses two separate tokens so that paying and running the network never get tangled up.
 
-- **Shielded coins** (pETH, and later pBTC, pUSDT, and others) are the money you actually spend. Each is your deposited asset made private, always backed one-for-one by the real coins in the contract. You use them to send and receive payments. That is their only job. They do not earn anything and they are not used for voting.
-- **SIETCH** is the token that keeps the network running. The operators who do the heavy computation (generating and checking all those proofs) put up SIETCH as a commitment and are paid in SIETCH for that work. People who hold SIETCH can vote on how the network is configured. SIETCH is not money for payments, and you never need it to use Sietch.
+- **Shielded coins** (such as pETH) are the money you actually spend. Each is your deposited asset made private, always backed one-for-one by the real coins in the contract. You use them to send and receive payments. That is their only job. They do not earn anything and they are not used for voting.
+- **SIETCH** is the network's own token. Today it is only a test asset. There is no staking, and nobody is paid in it. Planned, not built yet: pay for the operators, and advisory votes. SIETCH is not money for payments, and you never need it to use Sietch.
 
 Keeping these two apart is deliberate. Mixing "the money I spend" with "the token that governs the system" muddles incentives and creates legal grey areas. Sietch refuses to blur that line.
 
@@ -120,14 +111,18 @@ We are not affiliated with the *Dune* franchise or its owners. The reference is 
 
 ## 9. Path Forward
 
-Right now Sietch is running on a development network: the contracts, the proof circuits, and the supporting services are all live and being measured. A public test network is in active development. Ethereum is the first network Sietch connects to, so the first real launch will be there, but the privacy layer in the middle is built to plug into other blockchains afterward without being rebuilt. The launch will only happen after the system has passed outside security audits, survived serious attempts to break it, and proven it can run reliably under real load.
+Right now Sietch is running on a development network. It is a test, and its proof system and bridge will be replaced before the public test network. A public test network is in active development. Ethereum is the first network Sietch connects to, so the first real launch will be there, but the privacy layer in the middle is built to plug into other blockchains afterward without being rebuilt. The launch will only happen after the system has passed outside security audits, survived serious attempts to break it, and proven it can run reliably under real load.
 
 The order of priorities does not change:
 
 1. **Keep funds safe.** Solid cryptography, audited code, and a design where nobody can seize your money.
-2. **Stay on the right side of the law.** Screened deposits, the proof-of-clean-history system, and a defensible legal footing.
+2. **Stay on the right side of the law.** Planned, not built yet: addresses on the official US sanctions list will be refused.
 3. **Make it fast and cheap.** Proofs that generate quickly enough that paying with Sietch feels normal.
 4. **Spread out control.** More independent operators over time, open onboarding, and no single point of failure.
 5. **Reach more networks.** Add support for additional blockchains and assets once the core is proven, so privacy is not tied to any single chain.
 
 For the architecture, the threat model, the details of the proof system, and the roadmap, see the [Whitepaper](/whitepaper). For supply and distribution, see the [Tokenomics](/tokenomics).
+
+## Changes
+
+- **1.3.0 (December 2026):** Corrected what this document says about today's network: supported assets, withdrawals, the role of SIETCH, and what Sietch checks. What is planned is now marked as planned.
