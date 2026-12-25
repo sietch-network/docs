@@ -1,6 +1,6 @@
 # Sietch Vision
 
-> **Version:** 1.3.0
+> **Version:** 1.3.1
 > **Date:** December 2026
 > **Status:** Public summary. Subject to refinement as the protocol matures.
 
@@ -68,7 +68,7 @@ Sietch is built for ordinary, legitimate payments. It is not built to help anyon
 |---|---|
 | **Private by default** | Every payment inside Sietch is hidden. There is no privacy setting to switch on and no way to accidentally leave it off. |
 | **No ID required** | The network never asks for your name, your documents, or any personal information. It does not have any to leak. |
-| **Built to stand up legally** | The new contracts are planned so that nobody can change them. Addresses on the official US sanctions list will be refused (planned, not built yet). |
+| **Built with the rules in mind** | The new contracts are planned so that nobody can change them. Addresses on the official US sanctions list will be refused (planned, not built yet). |
 | **Payments only** | Sietch is a way to pay people. It is not a trading platform, a lending app, or a place to chase returns. |
 | **Checked on Ethereum** | Ethereum pays a withdrawal only if it gets a valid proof and the signature of Sietch's validators. So you also rely on the validators. Today's network is a test, not a place for real money. |
 | **Open to read** | The contracts and these documents are public. Anyone can read them. |
@@ -115,7 +115,7 @@ Right now Sietch is running on a development network. It is a test, and its proo
 
 The order of priorities does not change:
 
-1. **Keep funds safe.** Solid cryptography, audited code, and a design where nobody can seize your money.
+1. **Keep funds safe.** Solid cryptography, audited code, and a design where nobody can seize your money. This is the goal and not today's state: today one owner key can change the contract.
 2. **Stay on the right side of the law.** Planned, not built yet: addresses on the official US sanctions list will be refused.
 3. **Make it fast and cheap.** Proofs that generate quickly enough that paying with Sietch feels normal.
 4. **Spread out control.** More independent operators over time, open onboarding, and no single point of failure.
@@ -125,4 +125,5 @@ For the architecture, the threat model, the details of the proof system, and the
 
 ## Changes
 
+- **1.3.1 (December 2026):** Section 9 now says that one owner key can change the contract today. One principle in section 4 has a new name.
 - **1.3.0 (December 2026):** Corrected what this document says about today's network: supported assets, withdrawals, the role of SIETCH, and what Sietch checks. What is planned is now marked as planned.

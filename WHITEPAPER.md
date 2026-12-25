@@ -1,6 +1,6 @@
 # Sietch: A Privacy-First Payment Network
 
-> **Version:** 0.6.0
+> **Version:** 0.6.1
 > **Date:** December 2026
 > **Status:** Devnet operational; Testnet in active development
 
@@ -142,7 +142,7 @@ The `asset_id` field in every shielded note distinguishes assets within the unif
 | Actor | What they must trust | What is trustless |
 | --- | --- | --- |
 | **User** | Their own device, the validators' signature on the state root, and the bridge's owner key, which can change the contract today | Whoever sends the withdrawal: the bridge checks the proof itself |
-| **Validator** | Consensus liveness of the validator set | Bridge contract; cannot forge notes, steal assets, or reverse nullifiers |
+| **Validator** | Consensus liveness of the validator set | The bridge does not trust any single validator. A dishonest supermajority could sign a false root and take funds. |
 | **Bridge contract** | Source-chain security and liveness | Does not trust any single validator or relayer |
 
 ### How a transaction flows (happy path)
@@ -151,10 +151,10 @@ The following describes the flow for the current Ethereum implementation; the pa
 
 The bridge pays only if it gets a valid proof **and** the validators' signature on the state root. A dishonest supermajority of validators could sign a false root and take funds. The current devnet must not be used for real money.
 
-1. **Deposit (Ethereum).** Alice sends ETH to the bridge contract. The bridge deducts a small protocol fee and exit reserve (15bps), locks the remaining principal, and emits a deposit event that includes Alice's Sietch **owner** key (not derivable from her Ethereum address). **Ownership:** Alice still controls the locked ETH in the sense that only a valid Sietch burn/withdraw path can release it; the bridge contract enforces that, not an operator.
+1. **Deposit (Ethereum).** Alice sends ETH to the bridge contract. The bridge deducts a small protocol fee and exit reserve (15bps), locks the remaining principal, and emits a deposit event that includes Alice's Sietch **owner** key (not derivable from her Ethereum address). **Ownership:** The ETH is locked in the bridge contract. The contract pays it out for a valid proof with the validators' signature, or through the emergency exit described in section 4. Today one owner key can change these rules by upgrading the contract.
 2. **Mint (Sietch).** A watcher observes the deposit event, builds a ZK mint proof, and submits a mint transaction. Validators verify the proof and append a commitment to the Merkle tree. **Ownership:** The new pETH note is spendable only with Alice's Sietch **nullifier** key; validators append state but cannot spend her note.
 3. **Shielded transfer (Sietch).** Alice generates a transfer proof on her device (value conservation, Merkle membership) and submits it. Validators record Alice's nullifier and append Bob's new commitment. **Ownership:** The note value now corresponds to Bob's commitment; Alice's nullifier cannot be reused.
-4. **Withdrawal (Ethereum).** Bob's wallet builds a ZK withdrawal proof binding the note to his chosen recipient address on Ethereum. A sponsor may submit the transaction; the bridge is the only release path. The bridge verifies the proof, checks the nullifier against Sietch state, validates the Merkle root against relayed history, and sends ETH to Bob's address. Withdrawal gas is reimbursed from the pooled exit reserve. **Ownership:** Bob receives ETH from the contract; the payout doesn't name Alice, but similar amounts and times can still link it to her deposit.
+4. **Withdrawal (Ethereum).** Bob's wallet builds a ZK withdrawal proof binding the note to his chosen recipient address on Ethereum. A sponsor may submit the transaction; the bridge is the only release path. The bridge verifies the proof, checks that the nullifier has not been used on the bridge before, checks the validators' signature on the state root, and sends ETH to Bob's address. Withdrawal gas is reimbursed from the pooled exit reserve. **Ownership:** Bob receives ETH from the contract; the payout doesn't name Alice, but similar amounts and times can still link it to her deposit.
 
 ---
 
@@ -273,8 +273,8 @@ The current command-line wallet stores the seed unencrypted on disk. It is a tes
 | Bridge contract bugs | High impact | The bridge contract has unit tests. Fuzz and invariant tests are planned for the new contracts. An outside audit is planned before mainnet. No date is set. |
 | ZK circuit soundness failure | High impact, low probability | Halo2 is a mature proving system; circuits are compact; SHPLONK verifier generated deterministically |
 | Validator collusion (censorship) | Medium | Growing validator set. Planned, not built yet: forced withdrawals through Ethereum. |
-| Validator collusion (fork) | Low (BFT threshold) | Requires >1/3 Byzantine validators; state roots are verified against the bridge's root history |
-| Merkle root relay manipulation | Medium | Multiple relayers; bridge maintains a bounded history of recent roots; withdrawal proofs must reference a known root |
+| Validator collusion (fork) | Low (BFT threshold) | Requires >1/3 Byzantine validators; the bridge checks the validators' signature on the state root |
+| Merkle root relay manipulation | Medium | The bridge accepts a state root only with the validators' signature |
 | Deposit/withdrawal linkability | Privacy concern | Unified pool across all assets; internal transfers break amount links; configurable time delay; sponsored withdrawals hide sender address |
 | Front-running shielded transfers | Not applicable | Transfer amounts are hidden; validators see only ZK proofs, not plaintext values |
 | Upgrade key compromise | High impact (pre-multisig) | Today one owner key can upgrade the contract at once, without a delay. Planned, not built yet: contracts that nobody can upgrade. |
@@ -481,7 +481,7 @@ Specific thresholds (quorum, supermajority requirements, proposal lifecycle, vet
 
 | Layer | Trigger | Action | Who controls it |
 | --- | --- | --- | --- |
-| Pause | Critical bug discovered | Bridge pauses withdrawals; deposits remain open | DAO multisig (3-of-5) |
+| Pause | Critical bug discovered | Bridge pauses withdrawals; deposits remain open | Contract owner today. Planned: DAO multisig (3-of-5) |
 | Upgrade | Bug fix ready | Planned: no upgrades | Planned: no upgrades |
 | Escape hatch | No withdrawal with a new root has succeeded for 7 days | The original depositor can take back an ETH deposit. This works only after at least one withdrawal has succeeded, and it doesn't cover tokens or money received from others. | The contract's code, which one owner key can upgrade today |
 
@@ -651,7 +651,7 @@ The devnet runs real proofs and a real bridge contract on a test Ethereum chain.
 | **Bridge contract** | Source-chain contract or program that locks deposits and releases funds after a valid ZK withdrawal proof. Ethereum is the first deployment. |
 | **Exit reserve** | Pooled gas reserve from per-deposit contributions; reimburses sponsors who broadcast user withdrawals. |
 | **State root** | Commitment tree root. Validators sign state roots. A withdrawal shows the bridge that signature. No root is sent to Ethereum after each block. |
-| **Escape hatch** | Bridge clause that lets depositors reclaim funds if the state root stalls past a timeout. Automatic; no admin key. |
+| **Escape hatch** | Lets the original depositor take back an ETH deposit if no withdrawal with a new root has succeeded for 7 days. It doesn't cover tokens or money received from others. Today one owner key can change this by upgrading the contract. |
 | **UUPS** | Universal Upgradeable Proxy Standard: upgrade logic in the implementation; proxy bytecode is fixed. |
 | **Halo2** | Sietch's proof system: polynomial IOPs with KZG over BN254. Universal setup (Hermez Perpetual Powers of Tau); no per-circuit trusted setup. |
 | **BN254** | Curve for proof verification. EVM precompiles (EIP-196/197) on Ethereum; other chains use their own verifier paths. |
@@ -696,4 +696,5 @@ This document describes the design, architecture, and intended operation of the 
 
 ## Changes
 
+- **0.6.1 (December 2026):** Corrected seven lines about today's bridge: who can take or release funds, how a withdrawal is checked, who can pause the bridge, and when a depositor can take back ETH.
 - **0.6.0 (December 2026):** Corrected what this document says about today's devnet: privacy, what the bridge trusts, wallet storage, upgrades, tests, audits and supported assets. Removed features that don't exist. What is planned is now marked as planned.

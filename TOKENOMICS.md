@@ -1,8 +1,8 @@
 # SIETCH Tokenomics
 
-> **Version:** 1.5.0
+> **Version:** 1.5.1
 > **Date:** December 2026
-> **Status:** Public summary. Subject to refinement before mainnet TGE.
+> **Status:** Being revised. Today SIETCH is only a test asset: there is no staking, and nobody is paid in it. What this document says about staking, votes and pay for validators is an older plan.
 
 > SIETCH is a functional protocol component used for validator staking, governance voting, and validator compensation for computational work. Nothing in this document is a promise of financial return, price projection, or revenue forecast. Users of the Sietch network do not need to acquire or hold SIETCH to deposit, transfer, or withdraw shielded assets.
 
@@ -238,4 +238,5 @@ Nothing in this document is financial, legal, investment, or tax advice. Consult
 
 ## Changes
 
+- **1.5.1 (December 2026):** The status line now says that this document is being revised and that SIETCH is only a test asset today. No number changed.
 - **1.5.0 (December 2026):** Removed the genesis airdrop and the retroactive distribution seasons. Their 66,975,000 SIETCH are now a community reserve with no release schedule. Circulating supply at TGE falls from 46,597,500 to 39,472,500 SIETCH.
