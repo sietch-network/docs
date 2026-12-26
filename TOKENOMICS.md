@@ -1,6 +1,6 @@
 # SIETCH Tokenomics
 
-> **Version:** 1.5.1
+> **Version:** 1.5.2
 > **Date:** December 2026
 > **Status:** Being revised. Today SIETCH is only a test asset: there is no staking, and nobody is paid in it. What this document says about staking, votes and pay for validators is an older plan.
 
@@ -31,7 +31,7 @@
 | Network | Sietch Network |
 | Token | SIETCH |
 | Total supply | 570,000,000 SIETCH |
-| Supply policy | Fixed at genesis. No inflation. No tail emission. No mint authority after TGE. |
+| Supply policy | Fixed at genesis. No inflation. No tail emission. No mint authority exists. |
 | Functional roles | Validator staking, on-chain governance, validator compensation for computational work |
 | User interaction | Not required to deposit, transfer, or withdraw shielded assets |
 
@@ -108,15 +108,7 @@ The 30% Community / Ecosystem bucket (171,000,000 SIETCH) is split across three 
 
 ## 6. Launch Liquidity
 
-The 5% Public Liquidity bucket (28,500,000 SIETCH) funds the operational infrastructure for initial exchange listings and on-chain liquidity at TGE. There is no public token sale.
-
-| Recipient | % of supply | SIETCH | TGE state |
-|:---|---:|---:|:---|
-| Centralized exchange market-maker loans | 2.50% | 14,250,000 | Loaned under standard option-bearing master loan agreements; cycles back to the Foundation at term end (typically 12 months). |
-| DEX seed liquidity | 1.75% | 9,975,000 | Live at TGE, paired with USDC on a primary venue; LP position migrates to Protocol-Owned Liquidity by month 12. |
-| Foundation operational reserve | 0.75% | 4,275,000 | Liquid at TGE; restricted-purpose multisig; quarterly attestation to the DAO. |
-
-**POL target.** 100% of native-pair DEX liquidity becomes Protocol-Owned Liquidity by month 18.
+28,500,000 SIETCH (5% of supply) are set aside for public liquidity. No listing is planned or promised. There is no public token sale.
 
 ---
 
@@ -124,7 +116,7 @@ The 5% Public Liquidity bucket (28,500,000 SIETCH) funds the operational infrast
 
 | Component | Detail |
 |:---|:---|
-| Genesis mint | The full 570,000,000 SIETCH is created at TGE and mint authority is renounced in the same operation. No further supply can be issued. |
+| Genesis mint | SIETCH is the native token of the Sietch L1 network. The full 570,000,000 SIETCH is created in the network's first block. No mint authority exists, and no further supply can be issued. |
 | Reserve wallets | One reserve per allocation bucket: Team, Advisor, Strategic Backer, Treasury, Public Liquidity, plus a separate reserve for each of the three Community programs and the Community reserve (nine reserves total). All reserves are multisig-controlled (4-of-7 or 3-of-5) with disjoint signer sets; **no two reserves share more than 1 signer**. Treasury sits behind a governance timelock rather than a bare multisig. |
 | Vesting | Continuous per-second accrual, implemented with audited, widely deployed vesting tooling. Streams are revocable by the funding reserve under the bounded clawback rules below. |
 | Founders lockup | Withdrawals from founder vesting are blocked until the release timestamp by a single-purpose lockup mechanism that supports only a one-way extension. It has no pause, migrate, or upgrade path and cannot be used to shorten the lockup. |
@@ -139,7 +131,7 @@ The 5% Public Liquidity bucket (28,500,000 SIETCH) funds the operational infrast
 
 All clawbacks are public events emitted on-chain, mirrored on the vesting registry within 24 hours, with a written justification posted on the DAO forum.
 
-**Anti-rug protections.** Mint authority is renounced. No single multisig compromise touches more than 25% of supply. Founders cannot shorten the lockup. The Strategic Backer pool is sized to exactly 108,300,000 at TGE with no mechanism to refill. Treasury sits behind a timelock from genesis; Foundation control over Treasury is bounded by the 7-day timelock and is handed off to on-chain governance by month 18.
+**Anti-rug protections.** No mint authority exists. No single multisig compromise touches more than 25% of supply. Founders cannot shorten the lockup. The Strategic Backer pool is sized to exactly 108,300,000 at TGE with no mechanism to refill. Treasury sits behind a timelock from genesis; Foundation control over Treasury is bounded by the 7-day timelock and is handed off to on-chain governance by month 18.
 
 ---
 
@@ -159,7 +151,6 @@ All clawbacks are public events emitted on-chain, mirrored on the vesting regist
 | Emergency multisig | 5-of-9, geographically distributed; no two signers share a cloud or HSM provider |
 | Emergency multisig powers | (a) pause the bridge contract, (b) cancel queued malicious proposals, (c) trigger a 30-day grace pause on upgrades. **Cannot mint, transfer treasury, or upgrade contracts unilaterally.** |
 | Emergency multisig sunset | After mainnet month 24 OR upon DAO supermajority of at least 66% (whichever later), converts to a 7-day-veto-only role with a 7-of-9 threshold. |
-| Reference contracts | Built on OpenZeppelin v5 governance and timelock contracts and Safe (Gnosis) multisig |
 
 Quarterly treasury attestations (balances, inflows, outflows, runway in months) are published on the DAO forum and the public dashboard.
 
@@ -191,7 +182,7 @@ Fee parameters (the 15 bps rate, the validator share, and the destinations of th
 
 | Source | SIETCH at TGE | % of total |
 |:---|---:|---:|
-| Public Liquidity (CEX MM loans, DEX seed, Foundation operational reserve) | 28,500,000 | 5.000% |
+| Public Liquidity | 28,500,000 | 5.000% |
 | Validator Delegation Program TGE portion (5% of bucket) | 1,710,000 | 0.300% |
 | Liquidity Bootstrapping TGE portion (50% of bucket) | 9,262,500 | 1.625% |
 | Insider buckets (Team / Strategic Backers / Advisor / Treasury) | 0 | 0.000% |
@@ -238,5 +229,6 @@ Nothing in this document is financial, legal, investment, or tax advice. Consult
 
 ## Changes
 
+- **1.5.2 (December 2026):** Says that SIETCH is the native token of the Sietch L1 network, and removes lines that suggested a token on Ethereum. The split of the Public Liquidity bucket in section 6 is gone. The five buckets and the circulating supply at TGE have not changed.
 - **1.5.1 (December 2026):** The status line now says that this document is being revised and that SIETCH is only a test asset today. No number changed.
 - **1.5.0 (December 2026):** Removed the genesis airdrop and the retroactive distribution seasons. Their 66,975,000 SIETCH are now a community reserve with no release schedule. Circulating supply at TGE falls from 46,597,500 to 39,472,500 SIETCH.
