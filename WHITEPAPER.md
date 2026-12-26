@@ -1,6 +1,6 @@
 # Sietch: A Privacy-First Payment Network
 
-> **Version:** 0.6.2
+> **Version:** 0.6.3
 > **Date:** December 2026
 > **Status:** Devnet operational; Testnet in active development
 
@@ -411,7 +411,7 @@ Users interact with shielded assets (such as pETH) for payments. They do not nee
 | Strategic Backer Pool | 19.00% | 108,300,000 | 0% at TGE; 12-month cliff then 24-month linear. No public token sale. |
 | Treasury / DAO | 21.00% | 119,700,000 | Linear from TGE over 60 months; held behind a Foundation timelock |
 | Community / Ecosystem | 30.00% | 171,000,000 | Per-program schedules (validator delegation, ecosystem grants, liquidity bootstrapping) and a community reserve with no release schedule |
-| Public Liquidity / Launch | 5.00% | 28,500,000 | Deployed at TGE for exchange listings and on-chain liquidity |
+| Public Liquidity / Launch | 5.00% | 28,500,000 | Set aside for public liquidity |
 | **Total** | **100.00%** | **570,000,000** | |
 
 Figures are the source-of-truth allocation from the Tokenomics document. Insider buckets (Team, Advisors, Strategic Backers, Treasury) receive 0% at TGE. See [Tokenomics](/tokenomics) for per-cohort cliffs, lockups, and the full unlock schedule.
@@ -696,6 +696,7 @@ This document describes the design, architecture, and intended operation of the 
 
 ## Changes
 
+- **0.6.3 (December 2026):** The genesis allocation table no longer mentions exchange listings for the Public Liquidity bucket, in line with the tokenomics document. No number changed.
 - **0.6.2 (December 2026):** Removed a wrong condition in three places: the emergency exit doesn't need an earlier withdrawal to have succeeded.
 - **0.6.1 (December 2026):** Corrected seven lines about today's bridge: who can take or release funds, how a withdrawal is checked, who can pause the bridge, and when a depositor can take back ETH.
 - **0.6.0 (December 2026):** Corrected what this document says about today's devnet: privacy, what the bridge trusts, wallet storage, upgrades, tests, audits and supported assets. Removed features that don't exist. What is planned is now marked as planned.

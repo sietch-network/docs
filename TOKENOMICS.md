@@ -1,6 +1,6 @@
 # SIETCH Tokenomics
 
-> **Version:** 1.5.2
+> **Version:** 1.5.3
 > **Date:** December 2026
 > **Status:** Being revised. Today SIETCH is only a test asset: there is no staking, and nobody is paid in it. What this document says about staking, votes and pay for validators is an older plan.
 
@@ -85,7 +85,7 @@ The founders are subject to a contractual no-sell on **all founders' tokens** (v
 - The wrapper supports a **one-way ratchet**: each founder may unilaterally extend their own lockup at any time before month 18 by signing a public on-chain commitment. The lockup cannot be shortened.
 - Override only via a public, governance-ratified motion (after Foundation handoff). No private waiver.
 
-**Disposal precommitment.** No later than month 18, each founder publicly precommits to a 90-day equal-tranche disposal schedule on their released balance, executed through a pre-published OTC and DEX execution plan, with each daily tranche posted on-chain.
+**Disposal precommitment.** No later than month 18, each founder publicly precommits to a 90-day equal-tranche disposal schedule on their released balance, executed through a pre-published execution plan, with each daily tranche posted on-chain.
 
 ---
 
@@ -229,6 +229,7 @@ Nothing in this document is financial, legal, investment, or tax advice. Consult
 
 ## Changes
 
+- **1.5.3 (December 2026):** Section 4 no longer names trading venues for the founders' disposal plan. The commitment, its dates and all amounts have not changed.
 - **1.5.2 (December 2026):** Says that SIETCH is the native token of the Sietch L1 network, and removes lines that suggested a token on Ethereum. The split of the Public Liquidity bucket in section 6 is gone. The five buckets and the circulating supply at TGE have not changed.
 - **1.5.1 (December 2026):** The status line now says that this document is being revised and that SIETCH is only a test asset today. No number changed.
 - **1.5.0 (December 2026):** Removed the genesis airdrop and the retroactive distribution seasons. Their 66,975,000 SIETCH are now a community reserve with no release schedule. Circulating supply at TGE falls from 46,597,500 to 39,472,500 SIETCH.
